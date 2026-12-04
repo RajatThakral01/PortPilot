@@ -25,7 +25,17 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo build -p lpm-testbin
-      - run: cargo test --workspace
+      - name: cargo test --workspace
+        shell: bash
+        run: |
+          set -o pipefail
+          if cargo test --workspace 2>&1 | tee test.log; then exit 0; fi
+          # Surface failures on the run page (annotations and summary are visible without signing in).
+          details=$(grep -aE -A15 '^---- |^error(\[|:)|panicked at' test.log | head -150)
+          { echo '### Failing tests'; echo '```'; echo "$details"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          msg=$(printf '%s' "$details" | head -60 | sed 's/%/%25/g; s/\r/%0D/g' | awk 'BEGIN{ORS="%0A"} {print}')
+          echo "::error title=cargo test failed::$msg"
+          exit 1
       - name: hexagonal dependency rule
         shell: bash
         run: bash scripts/check-deps.sh
