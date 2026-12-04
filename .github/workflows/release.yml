@@ -45,7 +45,8 @@ jobs:
       - name: version matches tag
         shell: bash
         run: |
-          v=$(sed -n '/\[workspace.package\]/,/^\[/{s/^version *= *"\(.*\)"/\1/p}' Cargo.toml)
+          # awk, not sed: macOS (BSD) sed rejects GNU-style {s/../p} blocks.
+          v=$(awk -F'"' '/^\[workspace.package\]/ {f=1; next} /^\[/ {f=0} f && /^version *=/ {print $2; exit}' Cargo.toml)
           [ "v$v" = "$TAG" ] || { echo "tag $TAG != workspace version v$v"; exit 1; }
       - uses: actions/setup-node@v4
         with:
