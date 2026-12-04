@@ -6,7 +6,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use lpm_application::error::{AppError, AppResult};
 use lpm_application::ports::{KilledProcess, ProcessKiller};
-use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, Signal, System};
+use sysinfo::{Pid, ProcessRefreshKind, ProcessStatus, ProcessesToUpdate, Signal, System};
 
 /// Kills a process and all its descendants using `sysinfo`
 /// (SIGTERM → SIGKILL on Unix, TerminateProcess on Windows).
@@ -34,6 +34,13 @@ fn tree(sys: &System, root: Pid) -> Vec<Pid> {
     order
 }
 
+/// True while `pid` is still running. A zombie (exited, waiting for its
+/// parent to reap it) holds no ports or resources, so it counts as gone.
+fn alive(sys: &System, pid: Pid) -> bool {
+    sys.process(pid)
+        .is_some_and(|p| !matches!(p.status(), ProcessStatus::Zombie | ProcessStatus::Dead))
+}
+
 fn kill_sync(pid: u32, force: bool) -> AppResult<KilledProcess> {
     let mut sys = System::new();
     sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
@@ -55,7 +62,7 @@ fn kill_sync(pid: u32, force: bool) -> AppResult<KilledProcess> {
                 true,
                 ProcessRefreshKind::nothing(),
             );
-            if pids.iter().all(|p| sys.process(*p).is_none()) {
+            if pids.iter().all(|p| !alive(&sys, *p)) {
                 break;
             }
         }
@@ -71,7 +78,7 @@ fn kill_sync(pid: u32, force: bool) -> AppResult<KilledProcess> {
         true,
         ProcessRefreshKind::nothing(),
     );
-    if sys.process(root).is_some() {
+    if alive(&sys, root) {
         return Err(AppError::runtime(format!(
             "process {pid} could not be killed (insufficient permissions?)"
         )));

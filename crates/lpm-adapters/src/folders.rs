@@ -133,7 +133,11 @@ pub fn find_folders(hint: &FolderHint, roots: &[PathBuf], budget: Duration) -> V
                 .map(|n| key(&n.to_string_lossy()) == want)
                 .unwrap_or(false);
             if matches_name && contains_all(&dir, &hint.entries) {
-                found.push(dunce::simplified(&dir).to_path_buf());
+                // Canonical like every other project path (resolves macOS
+                // /var -> /private/var and Windows 8.3 names like RUNNER~1).
+                found.push(
+                    dunce::canonicalize(&dir).unwrap_or_else(|_| dunce::simplified(&dir).to_path_buf()),
+                );
                 found_depth = depth;
             }
             if depth >= MAX_DEPTH {
