@@ -34,11 +34,37 @@ fn tree(sys: &System, root: Pid) -> Vec<Pid> {
     order
 }
 
-/// True while `pid` is still running. A zombie (exited, waiting for its
-/// parent to reap it) holds no ports or resources, so it counts as gone.
-fn alive(sys: &System, pid: Pid) -> bool {
-    sys.process(pid)
-        .is_some_and(|p| !matches!(p.status(), ProcessStatus::Zombie | ProcessStatus::Dead))
+/// The pids from `pids` that are still running, from a fresh snapshot.
+///
+/// A zombie (exited, waiting for its parent to reap it) holds no ports or
+/// resources, so it counts as gone. The snapshot must be fresh: when sysinfo
+/// re-reads a process it already knows, macOS reports a zombie as running.
+fn still_running(pids: &[Pid]) -> Vec<Pid> {
+    let mut sys = System::new();
+    sys.refresh_processes_specifics(ProcessesToUpdate::Some(pids), true, ProcessRefreshKind::nothing());
+    pids.iter()
+        .copied()
+        .filter(|p| {
+            sys.process(*p)
+                .is_some_and(|p| !matches!(p.status(), ProcessStatus::Zombie | ProcessStatus::Dead))
+        })
+        .collect()
+}
+
+/// Waits up to `limit` for every pid in `pids` to exit; true if they did.
+fn wait_gone(pids: &[Pid], limit: Duration) -> bool {
+    let step = Duration::from_millis(100);
+    let mut waited = Duration::ZERO;
+    loop {
+        if still_running(pids).is_empty() {
+            return true;
+        }
+        if waited >= limit {
+            return false;
+        }
+        std::thread::sleep(step);
+        waited += step;
+    }
 }
 
 fn kill_sync(pid: u32, force: bool) -> AppResult<KilledProcess> {
@@ -55,30 +81,14 @@ fn kill_sync(pid: u32, force: bool) -> AppResult<KilledProcess> {
                 let _ = proc_.kill_with(Signal::Term);
             }
         }
-        for _ in 0..30 {
-            std::thread::sleep(Duration::from_millis(100));
-            sys.refresh_processes_specifics(
-                ProcessesToUpdate::Some(&pids),
-                true,
-                ProcessRefreshKind::nothing(),
-            );
-            if pids.iter().all(|p| !alive(&sys, *p)) {
-                break;
-            }
-        }
+        wait_gone(&pids, Duration::from_secs(3));
     }
-    for p in &pids {
-        if let Some(proc_) = sys.process(*p) {
+    for p in still_running(&pids) {
+        if let Some(proc_) = sys.process(p) {
             proc_.kill();
         }
     }
-    std::thread::sleep(Duration::from_millis(200));
-    sys.refresh_processes_specifics(
-        ProcessesToUpdate::Some(&[root]),
-        true,
-        ProcessRefreshKind::nothing(),
-    );
-    if alive(&sys, root) {
+    if !wait_gone(&[root], Duration::from_secs(2)) {
         return Err(AppError::runtime(format!(
             "process {pid} could not be killed (insufficient permissions?)"
         )));

@@ -61,8 +61,10 @@ fn ring_buffer_files_and_rotation() {
     );
     assert_eq!(tail.last().unwrap().seq, 5);
     assert_eq!(store.tail(sid, 10, Some("LINE 3")).len(), 1);
-    for i in 0..15 {
-        store.push(sid, LogStream::Stderr, format!("{i:0>20}"));
+    // 20 lines of 68-78 bytes (timestamps are shorter on macOS) pass the
+    // 1 KiB limit exactly once on every OS.
+    for i in 0..20 {
+        store.push(sid, LogStream::Stderr, format!("{i:0>40}"));
     }
     store.end_run(sid);
     let content = store.read_run_file(&path).unwrap();

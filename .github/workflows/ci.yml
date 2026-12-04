@@ -30,11 +30,14 @@ jobs:
         run: |
           set -o pipefail
           if cargo test --workspace --no-fail-fast 2>&1 | tee test.log; then exit 0; fi
-          # Surface failures on the run page (annotations and summary are visible without signing in).
-          details=$(grep -aE -A15 '^---- |^error(\[|:)|panicked at' test.log | head -150)
-          { echo '### Failing tests'; echo '```'; echo "$details"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          msg=$(printf '%s' "$details" | head -60 | sed 's/%/%25/g; s/\r/%0D/g' | awk 'BEGIN{ORS="%0A"} {print}')
-          echo "::error title=cargo test failed::$msg"
+          # Surface failures on the run page (annotations and summary are visible without signing in):
+          # one annotation per failing test with its panic message.
+          { echo '### Failing tests'; echo '```'; grep -aE -A12 '^---- |^error(\[|:)' test.log | head -300; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          awk '/^---- .* stdout ----$/ { if (name) print name "|" body; name = $2; body = ""; n = 0; next }
+            name && /^(failures:|---- )/ { print name "|" body; name = ""; next }
+            name && n < 12 { gsub(/%/, "%25"); sub(/\r$/, ""); body = body $0 "%0A"; n++ }
+            END { if (name) print name "|" body }' test.log | head -10 |
+            while IFS='|' read -r name body; do t=${name//:/%3A}; echo "::error title=test failed: ${t//,/%2C}::${body}"; done
           exit 1
       - name: hexagonal dependency rule
         shell: bash

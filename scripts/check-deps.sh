@@ -11,7 +11,9 @@ check() { # crate, forbidden-regex
     echo "✓ $1"
   fi
 }
-infra='sqlx|sqlx-sqlite|bollard|axum|sysinfo|reqwest|hyper|windows-sys|libc|tower-http'
+# libc / windows-sys are not listed: they are OS glue that std-level crates
+# (uuid -> getrandom) pull in on every platform, not infrastructure.
+infra='sqlx|sqlx-sqlite|bollard|axum|sysinfo|reqwest|hyper|tower-http'
 check lpm-domain "tokio|$infra"
 check lpm-application "$infra"
 check lpm-api "lpm-adapters|sqlx|bollard|sysinfo"

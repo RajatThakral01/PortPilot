@@ -329,7 +329,21 @@ async fn project_and_service_crud() {
 #[tokio::test]
 async fn ports_settings_links() {
     let c = ctx(false).await;
-    let (s, v, _) = call(&c.app, "GET", "/api/v1/ports/check?port=3999", None, &[]).await;
+    // A port the OS just handed out and released is free (a fixed one may be
+    // taken on CI machines).
+    let free = std::net::TcpListener::bind("0.0.0.0:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let (s, v, _) = call(
+        &c.app,
+        "GET",
+        &format!("/api/v1/ports/check?port={free}"),
+        None,
+        &[],
+    )
+    .await;
     assert_eq!(s, StatusCode::OK);
     assert_eq!(v["probe"], "free");
     let (s, _, _) = call(&c.app, "GET", "/api/v1/ports/check?port=abc", None, &[]).await;
@@ -666,7 +680,7 @@ async fn single_user_settings_kill_and_stop_all_over_http() {
     assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "owner_id is unknown: {t}");
 
     // Kill switch on a free port, Stop all with and without confirmation.
-    let free = std::net::TcpListener::bind("127.0.0.1:0")
+    let free = std::net::TcpListener::bind("0.0.0.0:0")
         .unwrap()
         .local_addr()
         .unwrap()
