@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { freePort, waitForHttp } from "./tests/helpers/net";
@@ -20,7 +20,9 @@ function serverBinary(): string {
  * fixture projects into a temporary workspace.
  */
 export default async function globalSetup(): Promise<void> {
-  const root = mkdtempSync(join(tmpdir(), "portpilot-e2e-"));
+  // Canonical path: Windows runners have 8.3 temp names (RUNNER~1) and macOS a
+  // /var -> /private/var link; PortPilot shows canonical paths.
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), "portpilot-e2e-")));
   const work = join(root, "work");
   cpSync(join(__dirname, "fixtures"), work, { recursive: true });
   const port = await freePort();
