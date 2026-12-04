@@ -1,0 +1,33 @@
+{
+  "name": "{{NPM_NAME}}",
+  "version": "{{VERSION}}",
+  "description": "PortPilot: run local projects without port clashes, and see or kill whatever holds a port, from the terminal.",
+  "license": "MIT",
+  "homepage": "{{HOMEPAGE}}",
+  "bin": {
+    "lpm": "bin/lpm.js"
+  },
+  "scripts": {
+    "postinstall": "node install.js"
+  },
+  "files": [
+    "bin/lpm.js",
+    "install.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "os": [
+    "win32",
+    "darwin",
+    "linux"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "lpm": {
+    "downloadUrl": "{{BASE}}"
+  }
+}

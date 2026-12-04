@@ -1,0 +1,17 @@
+# winget installer manifest (template; rendered by scripts/render-packages.sh)
+PackageIdentifier: YourOrg.Lpm
+PackageVersion: {{VERSION}}
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: lpm.exe
+    PortableCommandAlias: lpm
+Installers:
+  - Architecture: x64
+    InstallerUrl: {{BASE}}/lpm-x86_64-pc-windows-msvc.zip
+    InstallerSha256: {{SHAUP:x86_64-pc-windows-msvc}}
+  - Architecture: arm64
+    InstallerUrl: {{BASE}}/lpm-aarch64-pc-windows-msvc.zip
+    InstallerSha256: {{SHAUP:aarch64-pc-windows-msvc}}
+ManifestType: installer
+ManifestVersion: 1.6.0

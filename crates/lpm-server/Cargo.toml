@@ -1,0 +1,52 @@
+[package]
+name = "lpm-server"
+description = "LPM server binary: configuration, composition root and graceful shutdown."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "lpm"
+path = "src/main.rs"
+
+[lib]
+name = "lpm_server"
+path = "src/lib.rs"
+
+[features]
+default = ["docker"]
+docker = ["lpm-adapters/docker"]
+# Bake web/dist into the binary (run `npm run build` in web/ first). Release
+# builds and the desktop app use it so every `lpm serve` has the UI.
+embed-ui = ["dep:include_dir", "dep:sha2"]
+
+[dependencies]
+lpm-domain.workspace = true
+lpm-application.workspace = true
+lpm-adapters.workspace = true
+lpm-api.workspace = true
+lpm-tui.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+dotenvy.workspace = true
+rand.workspace = true
+thiserror.workspace = true
+axum.workspace = true
+include_dir = { version = "0.7", optional = true }
+sha2 = { workspace = true, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Console"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio-tungstenite = "0.26"
+futures.workspace = true
+
+[lints]
+workspace = true

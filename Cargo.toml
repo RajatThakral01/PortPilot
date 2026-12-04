@@ -1,0 +1,66 @@
+[workspace]
+resolver = "2"
+# The desktop app is its own workspace (GUI toolkits stay out of the server CI).
+exclude = ["apps/desktop/src-tauri"]
+members = [
+    "crates/lpm-domain",
+    "crates/lpm-application",
+    "crates/lpm-adapters",
+    "crates/lpm-api",
+    "crates/lpm-server",
+    "crates/lpm-tui",
+    "crates/lpm-testbin",
+]
+
+[workspace.package]
+version = "1.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.94"
+
+[workspace.dependencies]
+lpm-domain = { path = "crates/lpm-domain" }
+lpm-application = { path = "crates/lpm-application" }
+lpm-adapters = { path = "crates/lpm-adapters", default-features = false }
+lpm-api = { path = "crates/lpm-api" }
+lpm-tui = { path = "crates/lpm-tui" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+uuid = { version = "1", features = ["v7", "serde"] }
+time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
+async-trait = "0.1"
+futures = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "process", "io-util", "net", "fs", "signal"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+axum = { version = "0.8", features = ["ws"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["trace", "limit", "cors"] }
+toml = "0.8"
+similar = "2"
+sha2 = "0.10"
+subtle = "2"
+rand = "0.8"
+dunce = "1"
+which = "7"
+sysinfo = "0.33"
+bollard = "0.18"
+dotenvy = "0.15"
+tempfile = "3"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+print_stdout = "deny"
+print_stderr = "deny"
+dbg_macro = "deny"
+
+[profile.release]
+lto = "thin"
+strip = true

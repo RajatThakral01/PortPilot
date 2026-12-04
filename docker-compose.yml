@@ -1,0 +1,39 @@
+# LPM in Docker — the same file works on macOS and Windows (Docker Desktop).
+# 1. cp .env.example .env   and set LPM_HOST_WORKSPACE_PATH to your code folder
+# 2. docker compose up -d --build
+# 3. open http://127.0.0.1:7878
+services:
+  lpm:
+    build: .
+    image: lpm:latest
+    container_name: lpm
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 60s # lets LPM stop the service containers it started
+    ports:
+      - "127.0.0.1:${LPM_PORT:-7878}:7878"
+    environment:
+      LPM_RUNTIME: docker
+      LPM_HOST_WORKSPACE_PATH: ${LPM_HOST_WORKSPACE_PATH:?set LPM_HOST_WORKSPACE_PATH in .env}
+      LPM_ALLOWED_HOSTS: 127.0.0.1:${LPM_PORT:-7878},localhost:${LPM_PORT:-7878}
+      LPM_PORT_RANGE_START: ${LPM_PORT_RANGE_START:-3100}
+      LPM_PORT_RANGE_END: ${LPM_PORT_RANGE_END:-3999}
+      LPM_DOCKER_NETWORK: lpm-net
+      LPM_LOG_LEVEL: ${LPM_LOG_LEVEL:-info}
+    volumes:
+      # Gives LPM control of Docker (root-equivalent on the Docker host). LPM only
+      # touches containers labelled lpm.managed=true.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${LPM_HOST_WORKSPACE_PATH}:/workspace
+      - lpm-data:/data
+    networks:
+      - lpm-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+networks:
+  lpm-net:
+    name: lpm-net
+
+volumes:
+  lpm-data:

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PortPilot",
+  "mainBinaryName": "lpm-desktop",
+  "version": "1.1.0",
+  "identifier": "com.yourorg.lpm",
+  "build": {
+    "frontendDist": "../loading"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "DeveloperTool",
+    "shortDescription": "See and kill the ports in use, run local projects",
+    "longDescription": "PortPilot shows every listening port on your computer in a small always-on-top widget (Ctrl+Alt+L) and lets you kill what holds it. The full window starts, stops and monitors your local projects.",
+    "copyright": "MIT",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

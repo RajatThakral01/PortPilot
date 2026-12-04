@@ -1,0 +1,45 @@
+[package]
+name = "lpm-adapters"
+description = "LPM outbound adapters: SQLite, filesystem detection, port probes, native/docker runtimes, logs, health, env files, event bus."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["docker"]
+docker = ["dep:bollard"]
+
+[dependencies]
+lpm-domain.workspace = true
+lpm-application.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+tokio.workspace = true
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+uuid.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+similar.workspace = true
+sha2.workspace = true
+which.workspace = true
+dunce.workspace = true
+sysinfo.workspace = true
+bollard = { workspace = true, optional = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_Console", "Win32_Security"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

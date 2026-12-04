@@ -1,0 +1,14 @@
+{
+  "name": "portpilot-e2e",
+  "private": true,
+  "description": "End-to-end tests for PortPilot (Playwright, real server, real processes)",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

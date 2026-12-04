@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PortPilot</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #ffffff; --fg: #111827; --muted: #6b7280; --line: #e5e7eb; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --fg: #e5e7eb; --muted: #9ca3af; --line: #262a33; } }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.5 system-ui, sans-serif; }
+      main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; box-sizing: border-box; text-align: center; }
+      .logo { display: block; }
+      .spin { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: #10b981; border-radius: 50%; animation: s 0.8s linear infinite; }
+      @keyframes s { to { transform: rotate(360deg); } }
+      #error { display: none; color: #dc2626; max-width: 340px; white-space: pre-wrap; }
+      button { display: none; padding: 6px 12px; border-radius: 6px; border: 1px solid #047857; background: #059669; color: #fff; font: inherit; cursor: pointer; }
+      p { margin: 0; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg class="logo" width="48" height="48" role="img" aria-label="PortPilot logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="pp-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#pp-bg)"/><circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="4"/><g stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M32 6.5v4M32 53.5v4M6.5 32h4M53.5 32h4"/></g><path d="M43 21 L35.5 44 L31.5 32.5 L20 28.5 Z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <div class="spin" id="spin"></div>
+      <p id="status">Starting PortPilot…</p>
+      <div id="error"></div>
+      <button id="restart" type="button">Restart the PortPilot service</button>
+    </main>
+    <script>
+      // Called by the desktop app when it can't connect.
+      window.lpmError = function (message, canRestart) {
+        document.getElementById("spin").style.display = "none";
+        document.getElementById("status").textContent = "PortPilot couldn't start";
+        var e = document.getElementById("error");
+        e.textContent = message;
+        e.style.display = "block";
+        document.getElementById("restart").style.display = canRestart ? "inline-block" : "none";
+      };
+      document.getElementById("restart").addEventListener("click", function () {
+        document.getElementById("restart").style.display = "none";
+        document.getElementById("error").style.display = "none";
+        document.getElementById("spin").style.display = "block";
+        document.getElementById("status").textContent = "Restarting the PortPilot service…";
+        window.__TAURI__.core.invoke("restart_daemon");
+      });
+    </script>
+  </body>
+</html>

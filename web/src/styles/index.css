@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-bg: var(--lpm-bg);
+  --color-surface: var(--lpm-surface);
+  --color-fg: var(--lpm-fg);
+  --color-muted: var(--lpm-muted);
+  --color-line: var(--lpm-line);
+  --color-hover: var(--lpm-hover);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+:root {
+  --lpm-bg: #f6f7f9;
+  --lpm-surface: #ffffff;
+  --lpm-fg: #18181b;
+  --lpm-muted: #6b7280;
+  --lpm-line: #e4e4e7;
+  --lpm-hover: #f1f1f4;
+  color-scheme: light;
+}
+
+.dark {
+  --lpm-bg: #0d0f12;
+  --lpm-surface: #16191e;
+  --lpm-fg: #e7e9ec;
+  --lpm-muted: #8b929c;
+  --lpm-line: #272b33;
+  --lpm-hover: #1f232a;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--lpm-bg);
+  color: var(--lpm-fg);
+  font-family: var(--font-sans);
+}
+
+@layer components {
+  .card {
+    @apply rounded-lg border border-line bg-surface;
+  }
+}
+
+kbd {
+  @apply rounded border border-line bg-surface px-1 font-mono text-[10px];
+}
+
+:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+}

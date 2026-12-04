@@ -1,0 +1,23 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "lpm-ui",
+  "description": "The LPM UI served by the local LPM service (127.0.0.1 only) may open the full window, open http(s) links and show the folder dialog.",
+  "windows": [
+    "widget",
+    "main"
+  ],
+  "remote": {
+    "urls": [
+      "http://127.0.0.1:*",
+      "http://127.0.0.1:*/*",
+      "http://localhost:*",
+      "http://localhost:*/*"
+    ]
+  },
+  "permissions": [
+    "core:default",
+    "allow-open-main",
+    "allow-open-url",
+    "allow-pick-folder"
+  ]
+}

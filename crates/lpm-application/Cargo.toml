@@ -1,0 +1,26 @@
+[package]
+name = "lpm-application"
+description = "LPM application layer: use cases, supervisor and port traits (hexagonal core)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+lpm-domain.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+uuid.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+tracing.workspace = true
+# Only synchronization/time primitives: no process, net or fs here (hexagonal rule).
+tokio = { version = "1", features = ["sync", "time", "macros", "rt"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["sync", "time", "macros", "rt", "rt-multi-thread", "test-util"] }
+
+[lints]
+workspace = true

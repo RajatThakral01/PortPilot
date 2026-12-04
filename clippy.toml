@@ -1,0 +1,7 @@
+# Secrets/config rule (AGENTS.md, ARCHITECTURE §13): environment variables are read
+# only in crates/lpm-server/src/config/env.rs, which carries an explicit #[allow].
+disallowed-methods = [
+    { path = "std::env::var", reason = "read env only in lpm-server/src/config/env.rs" },
+    { path = "std::env::var_os", reason = "read env only in lpm-server/src/config/env.rs" },
+    { path = "std::env::vars", reason = "read env only in lpm-server/src/config/env.rs" },
+]

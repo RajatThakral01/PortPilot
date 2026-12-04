@@ -1,0 +1,15 @@
+# winget locale manifest (template; rendered by scripts/render-packages.sh)
+PackageIdentifier: YourOrg.Lpm
+PackageVersion: {{VERSION}}
+PackageLocale: en-US
+Publisher: Your Org
+PackageName: PortPilot
+License: MIT
+ShortDescription: Run local projects without port clashes, and see or kill whatever holds a port.
+PackageUrl: {{HOMEPAGE}}
+Tags:
+  - ports
+  - developer-tools
+  - terminal
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

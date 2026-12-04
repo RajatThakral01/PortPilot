@@ -1,0 +1,20 @@
+{
+    "version": "{{VERSION}}",
+    "description": "PortPilot: run local projects without port clashes, and see or kill whatever holds a port, from the terminal.",
+    "homepage": "{{HOMEPAGE}}",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "{{BASE}}/lpm-x86_64-pc-windows-msvc.zip",
+            "hash": "{{SHA:x86_64-pc-windows-msvc}}"
+        },
+        "arm64": {
+            "url": "{{BASE}}/lpm-aarch64-pc-windows-msvc.zip",
+            "hash": "{{SHA:aarch64-pc-windows-msvc}}"
+        }
+    },
+    "pre_install": "if (Test-Path \"$dir\\..\\current\\lpm.exe\") { & \"$dir\\..\\current\\lpm.exe\" daemon stop | Out-Null }",
+    "pre_uninstall": "if (Test-Path \"$dir\\lpm.exe\") { & \"$dir\\lpm.exe\" daemon stop | Out-Null }",
+    "bin": "lpm.exe",
+    "notes": "Run 'lpm' for the ports widget, 'lpm ui' for the full page."
+}
