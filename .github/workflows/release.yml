@@ -157,5 +157,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           find apps/desktop/src-tauri/target/release/bundle -type f \
-            \( -name '*.msi' -o -name '*-setup.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) \
+            \( -name '*.msi' -o -name '*-setup.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) ! -name 'linuxdeploy*' \
             -exec gh release upload "$TAG" {} --clobber \;
