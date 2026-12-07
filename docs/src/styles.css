@@ -104,7 +104,8 @@ td { color: var(--muted); }
 
 @media (max-width: 980px) {
   .wide-break { display: none; }
-  .hero { column-gap: 1.7rem; }
+  .hero { column-gap: 1.7rem; grid-template-columns: 1fr; row-gap: 2rem; }
+  .hero-copy { max-width: 640px; }
 }
 
 @media (max-width: 760px) {

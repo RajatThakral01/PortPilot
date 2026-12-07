@@ -7,4 +7,4 @@ npm ci
 npm run dev
 ```
 
-Run these commands from `docs/` with Node.js 22. Use `npm run build` to generate `docs/dist/` and `npm run preview` to inspect that build. For the existing Vercel setup, use `docs` as the project root.
+Run these commands from `docs/` with Node.js 18 or later. Use `npm run build` to generate `docs/dist/` and `npm run preview` to inspect that build. For the existing Vercel setup, use `docs` as the project root.

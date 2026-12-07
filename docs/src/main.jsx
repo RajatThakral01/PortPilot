@@ -17,11 +17,10 @@ const packageName = '@rajatthakral01/portpilot';
 function installMethods(os) {
   const windows = os === 'Windows';
   return {
-    npm: 'npm install -g ' + packageName,
-    'Yarn Classic': 'yarn global add ' + packageName,
     [windows ? 'PowerShell' : 'Shell script']: windows
       ? 'irm ' + releases + '/download/install.ps1 | iex'
       : 'curl -fsSL ' + releases + '/download/install.sh | sh',
+    npm: 'npm install -g ' + packageName,
   };
 }
 
@@ -33,7 +32,7 @@ const commands = [
   ['lpm daemon logs', 'Read the daemon log when startup fails.'],
   ['lpm ports --all', 'List listening ports and their owners.'],
   ['lpm kill <port>', 'Stop the process holding the selected port.'],
-  ['lpm config set port-range 3100-3999', 'Set the range used for automatic allocations.'],
+  ['lpm config set port-range 4000-4999', 'Set the range used for automatic allocations (default 3100-3999).'],
   ['lpm daemon stop', 'Stop the daemon. Managed services stop by default.'],
 ];
 
@@ -89,6 +88,7 @@ function CodeBlock({ label, code }) {
     } catch {
       setMessage('Select the command to copy');
     }
+    setTimeout(() => setMessage(''), 2500);
   }
 
   return (
@@ -143,9 +143,9 @@ function Header() {
 }
 
 const contributionChecks = {
-  'Rust core': ['Use the pinned Rust toolchain from the repository root.', 'cargo fmt --all --check\ncargo clippy --workspace --all-targets -- -D warnings\ncargo build -p lpm-testbin\ncargo test --workspace'],
+  'Rust core': ['Use the stable Rust toolchain set in rust-toolchain.toml.', 'cargo fmt --all --check\ncargo clippy --workspace --all-targets -- -D warnings\ncargo build -p lpm-testbin\ncargo test --workspace'],
   'Web UI': ['Use Node.js 22. Check types, console usage, tests, and the production bundle.', 'cd web\nnpm ci\nnpm run typecheck\nnpm run lint:console\nnpm test\nnpm run build'],
-  'Documentation': ['Use Node.js 22. Preview the production build and review your change on desktop and mobile.', 'cd docs\nnpm ci\nnpm run build\nnpm run preview'],
+  'Documentation': ['Use Node.js 18 or later. Preview the production build and review your change on desktop and mobile.', 'cd docs\nnpm ci\nnpm run build\nnpm run preview'],
 };
 
 function ContributionGuide() {
@@ -177,10 +177,10 @@ function ContributionGuide() {
 
 function App() {
   const [platform, setPlatform] = useState('Windows');
-  const [method, setMethod] = useState('npm');
+  const [method, setMethod] = useState('PowerShell');
   const [preview, setPreview] = useState('projects');
   const methods = installMethods(platform);
-  const selected = Object.hasOwn(methods, method) ? method : Object.keys(methods).at(-1);
+  const selected = Object.hasOwn(methods, method) ? method : Object.keys(methods)[0];
 
   return (
     <>
@@ -222,7 +222,7 @@ function App() {
           <div className="sections">
             <section id="install" aria-labelledby="install-title">
               <h2 id="install-title">Install</h2>
-              <p>For the tray and widget, download the <a href={releases}>desktop installer</a> for your platform. For the terminal and local web UI, use the <a href="#top">CLI install command above</a>.</p>
+              <p>For the tray and widget, download the <a href={releases}>desktop installer</a> for Windows, Linux, or an Apple silicon Mac. On an Intel Mac, use the CLI. For the terminal and local web UI, use the <a href="#top">CLI install command above</a>.</p>
 
               <p className="note">Native services use the language toolchains installed on your workstation. See the <a href={repository + '/blob/main/INSTALL.md'}>installation reference</a> for offline and package-manager options.</p>
             </section>
@@ -260,7 +260,7 @@ function App() {
 
             <section id="port-safety" aria-labelledby="port-safety-title">
               <h2 id="port-safety-title">System ports and safe stops</h2>
-              <p>The <strong>All</strong> view lists every TCP listener the scanner finds. On a busy machine, switch to <strong>Dev servers</strong> to focus on likely development listeners, or <strong>PortPilot</strong> to show only managed services. You can also search by port, process, or folder. Both widgets hide system listeners by default.</p>
+              <p>The <strong>All</strong> view lists every TCP listener the scanner finds. On a busy machine, switch to <strong>Dev servers</strong> to focus on likely development listeners, or <strong>PortPilot</strong> to show only managed services. You can also search by port, process, or folder. The desktop widget always hides system listeners. The terminal widget starts on the dev-server filter; press <kbd>t</kbd> to cycle to all listeners or to managed services only.</p>
               <dl className="stack safety">
                 <div><dt>System listeners</dt><dd>The full Ports table marks recognized system rows and omits their Kill action. The daemon rescans before acting and refuses unmanaged targets on ports below 1024, known OS processes and system PIDs, its own process, and outside Docker containers. It also refuses when it cannot identify the owning PID.</dd></div>
                 <div><dt>Kill a port</dt><dd>The UI asks for confirmation. A managed listener is force-stopped through PortPilot’s supervisor. An eligible outside process can be stopped with its process tree. PortPilot then checks whether the port is free.</dd></div>
