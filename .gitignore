@@ -10,6 +10,7 @@
 # ---------------------------------------------------------------
 node_modules/
 /web/dist/
+/docs/dist/
 /web/coverage/
 /web/test-results/
 /web/playwright-report/

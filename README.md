@@ -25,6 +25,8 @@ PortPilot is an open-source local project manager for developers. It finds the p
 
 It runs entirely on your machine. There is no account, no cloud service and no telemetry.
 
+The [documentation app](docs/README.md) is a quick guide to installation, first run, commands, architecture, and contributing.
+
 ## Table of contents
 
 - [Features](#features)
