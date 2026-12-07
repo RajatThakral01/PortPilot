@@ -59,7 +59,7 @@ const shots = [
   { id: 'runner', label: 'Runner', file: 'runner.png', width: 1240, height: 780, alt: 'The PortPilot dashboard with the Runner panel open and the sample API startup log visible', caption: 'The Runner shows the selected service’s state, port, and live output.' },
   { id: 'ports-all', label: 'All ports', file: 'ports-all.png', width: 1240, height: 780, alt: 'Ports view with Windows system listeners alongside the two sample services. The system rows have an Open action and no Kill action.', caption: 'All shows system and development listeners. System rows are marked and omit the Kill action.' },
   { id: 'ports-managed', label: 'Managed ports', file: 'ports-managed.png', width: 1240, height: 780, alt: 'The PortPilot filter limits the Ports table to the two managed sample services', caption: 'The PortPilot filter shows only services started by PortPilot, even when many other ports are listening.' },
-  { id: 'widget', label: 'Desktop widget', file: 'widget.png', width: 400, height: 520, fit: true, alt: 'The fixed-size desktop Ports widget shows only the two sample listeners', caption: 'The 400 × 520 desktop widget hides system listeners. Toggle it with Ctrl + Alt + L.' },
+  { id: 'widget', label: 'Desktop widget', file: 'widget.png', width: 400, height: 520, fit: true, alt: 'The fixed-size desktop Ports widget shows only the two sample listeners', caption: 'The 400 × 520 desktop widget hides system listeners. Toggle it with Ctrl + Alt + L, or Cmd + Option + L on macOS.' },
   { id: 'terminal', label: 'Terminal widget', file: 'terminal.png', width: 808, height: 226, fit: true, alt: 'Compact terminal widget filtered to the two managed services, with keyboard shortcuts in the footer', caption: 'Run lpm for the compact terminal view. Use t to cycle filters, including the managed-only view shown here.' },
   { id: 'stop-all', label: 'Stop all', file: 'stop-all.png', width: 512, height: 432, fit: true, alt: 'Stop all confirmation lists a service to stop and a protected service to keep running', caption: 'Stop all previews the affected services and requires you to type STOP.' },
 ];
@@ -234,7 +234,7 @@ function App() {
                 <li><strong>Choose a folder.</strong> In Projects, select <strong>Run a folder</strong>. For a custom entry point, use <strong>Run with a command</strong> and put <code>{'{port}'}</code> where the command expects the allocated port.</li>
                 <li><strong>Check the result.</strong> The project card shows the port and service state. The Runner displays live output. Choose <strong>Open</strong> to visit the service or <strong>Stop</strong> to end it.</li>
               </ol>
-              <div className="tip"><Icon name="window" /><p>Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>L</kbd> for the <a href="#screenshots" onClick={() => setPreview('widget')}>desktop widget</a>. Run <code>lpm</code> for the <a href="#screenshots" onClick={() => setPreview('terminal')}>compact terminal widget</a>.</p></div>
+              <div className="tip"><Icon name="window" /><p>Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>L</kbd> (<kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>L</kbd> on macOS) for the <a href="#screenshots" onClick={() => setPreview('widget')}>desktop widget</a>. Run <code>lpm</code> for the <a href="#screenshots" onClick={() => setPreview('terminal')}>compact terminal widget</a>.</p></div>
             </section>
 
             <section id="commands" aria-labelledby="commands-title">
