@@ -129,6 +129,7 @@ td { color: var(--muted); }
   th, td { padding-inline: .4rem; }
 }
 
+.hero-copy, .preview { min-width: 0; }
 .quick-install { overflow: hidden; border: 1px solid #cddbd2; border-radius: 13px; background: white; box-shadow: 0 6px 22px #183a260a; }
 .install-heading, .install-picker { display: flex; align-items: center; justify-content: space-between; gap: .55rem; padding: .9rem 1rem; }
 .install-heading { padding-bottom: .45rem; }
@@ -144,7 +145,7 @@ td { color: var(--muted); }
 .install-picker select { font: inherit; font-size: .82rem; color: var(--ink); background: white; padding: .35rem; border: 1px solid var(--border); border-radius: 6px; }
 .quick-install .code-block { margin: 0; border-radius: 0; }
 .quick-install .code-toolbar { padding-inline: 1rem; background: transparent; border-bottom: 0; }
-.quick-install pre { padding: .2rem 1rem 1rem; }
+.quick-install pre { padding: .2rem 1rem 1rem; white-space: pre; overflow-wrap: normal; overflow-x: auto; font-size: .86rem; }
 @media (min-width: 761px) {
   .hero h1 { font-size: clamp(2.65rem, 4.3vw, 4.2rem); }
 }
