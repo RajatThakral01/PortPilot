@@ -125,19 +125,27 @@ jobs:
         run: npm publish --access public
 
   # Desktop app (tray icon, Ctrl+Alt+L ports widget, full window) installers:
-  # .msi + setup .exe (Windows), .dmg (macOS), .deb/.rpm/.AppImage (Linux).
+  # .msi + setup .exe (Windows), .dmg (macOS: Apple silicon and Intel),
+  # .deb/.rpm/.AppImage (Linux).
   desktop:
+    name: desktop ${{ matrix.target || matrix.os }}
     needs: release
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-22.04]
+        include:
+          - { os: windows-latest }
+          - { os: macos-latest }
+          - { os: macos-latest, target: x86_64-apple-darwin } # Intel, cross-compiled on Apple silicon
+          - { os: ubuntu-22.04 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -150,12 +158,18 @@ jobs:
         shell: bash
         run: |
           (cd web && npm ci && npm run build)
-          cd apps/desktop && npm ci && npx tauri build
+          cd apps/desktop && npm ci
+          if [ -n "${{ matrix.target }}" ]; then
+            npx tauri build --target ${{ matrix.target }}
+          else
+            npx tauri build
+          fi
       - name: upload installers
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          find apps/desktop/src-tauri/target/release/bundle -type f \
+          # A --target build writes to target/<triple>/release/bundle.
+          find apps/desktop/src-tauri/target -path '*/release/bundle/*' -type f \
             \( -name '*.msi' -o -name '*-setup.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) ! -name 'linuxdeploy*' \
             -exec gh release upload "$TAG" {} --clobber \;
