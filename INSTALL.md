@@ -106,10 +106,8 @@ a tag such as `v1.2.0`). Replace `https://YOUR_HOST/lpm` with that address.
 | winget | `winget install YourOrg.Lpm` |
 | Scoop | `scoop bucket add your-org <bucket repo>` then `scoop install lpm` |
 | Homebrew | `brew install your-org/tools/lpm` |
-| npm | `npm install -g @rajatthakral01/portpilot` (always the scoped name; **don't** use `npx lpm`, which is an unrelated public package) |
 | Cargo (from source) | In a checkout: `cd web && npm ci && npm run build && cd ..` then `cargo install --locked --path crates/lpm-server --features embed-ui`. (`cargo install --git <repo url> lpm-server` also works but gives the terminal UI only, without the web UI.) |
 
-`npm` also works offline: `LPM_DOWNLOAD_URL=\\server\tools\lpm npm install -g @rajatthakral01/portpilot`.
 The winget, Scoop and Homebrew manifests are filled in by
 `scripts/render-packages.sh <version> <url> <homepage> SHA256SUMS <out>`; the release
 workflow does this for you.
@@ -124,7 +122,6 @@ workflow does this for you.
 | install folder (macOS/Linux) | run `install.sh` again | `sh install.sh --uninstall` |
 | winget | `winget upgrade YourOrg.Lpm` | `winget uninstall YourOrg.Lpm` |
 | Scoop | `scoop update lpm` | `scoop uninstall lpm` |
-| npm | `npm install -g @rajatthakral01/portpilot@latest` | `npm uninstall -g @rajatthakral01/portpilot` |
 | Homebrew | `brew upgrade lpm` | `brew uninstall lpm` |
 | Cargo | the install line again with `--force` | `cargo uninstall lpm-server` |
 

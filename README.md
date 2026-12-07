@@ -101,12 +101,6 @@ macOS / Linux:
 curl -fsSL https://github.com/RajatThakral01/PortPilot/releases/latest/download/install.sh | sh
 ```
 
-npm (any platform with Node.js 16+):
-
-```sh
-npm install -g @rajatthakral01/portpilot
-```
-
 Each of these downloads the `lpm` binary for your OS and CPU, verifies its SHA-256 checksum, and puts `lpm` on your `PATH`. Open a new terminal and run `lpm`. Installing the command-line tool next to the desktop app is fine: both use the same service and data.
 
 [INSTALL.md](INSTALL.md) covers winget, Scoop, Homebrew, offline install folders, updating and uninstalling.

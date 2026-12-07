@@ -142,7 +142,6 @@ td { color: var(--muted); }
 .os-switch button { background: transparent; border: 0; border-radius: 5px; padding: .38rem .62rem; font-size: .8rem; font-weight: 650; color: var(--muted); }
 .os-switch button[aria-pressed="true"] { background: #125b45; color: white; }
 .os-switch button[aria-pressed="false"]:hover { background: #dce9df; }
-.install-picker select { font: inherit; font-size: .82rem; color: var(--ink); background: white; padding: .35rem; border: 1px solid var(--border); border-radius: 6px; }
 .quick-install .code-block { margin: 0; border-radius: 0; }
 .quick-install .code-toolbar { padding-inline: 1rem; background: transparent; border-bottom: 0; }
 .quick-install pre { padding: .2rem 1rem 1rem; white-space: pre; overflow-wrap: normal; overflow-x: auto; font-size: .86rem; }

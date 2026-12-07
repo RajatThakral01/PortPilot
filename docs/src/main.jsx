@@ -12,16 +12,11 @@ const sections = [
 ];
 
 const operatingSystems = ['Windows', 'macOS', 'Linux'];
-const packageName = '@rajatthakral01/portpilot';
 
-function installMethods(os) {
-  const windows = os === 'Windows';
-  return {
-    [windows ? 'PowerShell' : 'Shell script']: windows
-      ? 'irm ' + releases + '/download/install.ps1 | iex'
-      : 'curl -fsSL ' + releases + '/download/install.sh | sh',
-    npm: 'npm install -g ' + packageName,
-  };
+function installCommand(os) {
+  return os === 'Windows'
+    ? { label: 'PowerShell', code: 'irm ' + releases + '/download/install.ps1 | iex' }
+    : { label: 'Shell', code: 'curl -fsSL ' + releases + '/download/install.sh | sh' };
 }
 
 const commands = [
@@ -177,10 +172,8 @@ function ContributionGuide() {
 
 function App() {
   const [platform, setPlatform] = useState('Windows');
-  const [method, setMethod] = useState('PowerShell');
   const [preview, setPreview] = useState('projects');
-  const methods = installMethods(platform);
-  const selected = Object.hasOwn(methods, method) ? method : Object.keys(methods)[0];
+  const install = installCommand(platform);
 
   return (
     <>
@@ -201,11 +194,8 @@ function App() {
                 <div className="os-switch" role="group" aria-label="Operating system">
                   {operatingSystems.map(os => <button type="button" key={os} aria-pressed={os === platform} onClick={() => setPlatform(os)}>{os}</button>)}
                 </div>
-                <select aria-label="Installation method" value={selected} onChange={event => setMethod(event.target.value)}>
-                  {Object.keys(methods).map(name => <option key={name}>{name}</option>)}
-                </select>
               </div>
-              <CodeBlock key={platform + selected} label={platform + ' / ' + selected} code={methods[selected]} />
+              <CodeBlock key={platform} label={platform + ' / ' + install.label} code={install.code} />
             </section>
           </div>
           <Preview selection={preview} setSelection={setPreview} />
